@@ -1,0 +1,25 @@
+# Never publish browser profiles, fixtures, screenshots or personal data.
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.cache/
+artifacts/
+test-artifacts/
+test-results/
+playwright-report/
+screenshots/
+photos/
+browser-profiles/
+*.log
+*.jpg
+*.jpeg
+*.heic
+*.webp
+*.gif
+*.mp4
+*.zip
+.DS_Store
+.env
+.env.*

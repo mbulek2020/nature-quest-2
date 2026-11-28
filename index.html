@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174d37">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nature Quest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Nature Quest — Outdoor Adventure</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to adventure</a>
+<header class="masthead"><div class="brand"><span class="brand-icon" aria-hidden="true">🌿</span><div><h1>Nature Quest</h1><p>OUTDOOR ADVENTURE</p></div></div><span id="offline-status" class="connection" role="status">Offline setup not ready</span></header>
+<main id="main">
+<p id="message" role="status" aria-live="polite" class="message" hidden></p>
+<section id="setup" class="setup panel" hidden>
+<div class="eyebrow">A LITTLE CURIOSITY. A BIG ADVENTURE.</div><h2>The wild is waiting.</h2><p class="lede">20 discoveries. One camera. A whole world to notice.</p><div class="nature-art" aria-hidden="true">🌳 🦋 🌼 🐞</div>
+<form id="profile-form"><label for="nickname">Explorer nickname</label><input id="nickname" name="nickname" maxlength="24" required autocomplete="off" placeholder="What should we call you?">
+<fieldset><legend>Pick your explorer buddy</legend><div class="avatars"><label><input type="radio" name="avatar" value="🦊" aria-label="Fox" checked><span>🦊<small>Fox</small></span></label><label><input type="radio" name="avatar" value="🐻" aria-label="Bear"><span>🐻<small>Bear</small></span></label><label><input type="radio" name="avatar" value="🐸" aria-label="Frog"><span>🐸<small>Frog</small></span></label><label><input type="radio" name="avatar" value="🦉" aria-label="Owl"><span>🦉<small>Owl</small></span></label></div></fieldset>
+<div class="safety"><h3>Our explorer promise</h3><ul id="safety-rules"><li>Take pictures, not souvenirs.</li><li>Do not touch unfamiliar plants, mushrooms, berries or animals.</li><li>Do not chase or disturb wildlife.</li><li>Stay away from lake and pond edges.</li><li>Stay close to parents.</li><li>Look where you walk and stop walking before using the camera.</li><li>Have fun exploring!</li></ul><label class="check"><input type="checkbox" id="safety-check" required> I will follow the safety rules</label></div>
+<button type="submit" class="primary wide">Start Adventure <span aria-hidden="true">→</span></button></form>
+<p class="privacy">🔒 Your nickname and photos stay on this device. No account. No uploads.</p>
+</section>
+<section id="dashboard" hidden>
+<div class="hero"><div><div class="eyebrow">YOUR FIELD JOURNAL</div><h2><span id="player-avatar" aria-hidden="true"></span> Hey, <span id="player-name"></span>!</h2><p>Slow down. Look closer. Discover something wonderful.</p></div><div class="hero-emblem" aria-hidden="true">🏕️</div></div>
+<div class="stats"><div><span class="stat-label">Provisional points</span><strong><span id="score">0</span><small> / <span id="max-score"></span> base</small></strong></div><div><span class="stat-label">Approved points</span><strong id="approved-score">0</strong></div><div><span class="stat-label">Discoveries submitted</span><strong id="completed"></strong></div></div>
+<div class="progress-row"><progress id="progress" max="20" value="0" aria-label="Missions submitted"></progress><span id="progress-label">Your next discovery is out there.</span></div>
+<nav class="tabs" aria-label="Adventure screens"><button data-view="missions" aria-current="page">🧭 Missions</button><button data-view="gallery">🖼️ Gallery</button><button data-view="review">✓ Parent review</button><button data-view="results">🏆 Results</button></nav>
+<section id="missions" class="view"><div class="section-heading"><div><div class="eyebrow">FOLLOW YOUR CURIOSITY</div><h2>Your nature missions</h2></div><span class="pill">Any order. Your adventure.</span></div><div class="filters" role="group" aria-label="Filter missions"><button data-filter="all" aria-pressed="true">All missions</button><button data-filter="incomplete" aria-pressed="false">Incomplete</button><button data-filter="completed" aria-pressed="false">Completed</button></div><div id="mission-list" class="mission-grid"></div></section>
+<section id="gallery" class="view" hidden><div class="section-heading"><div><div class="eyebrow">LITTLE MOMENTS, BIG DISCOVERIES</div><h2>Your photo gallery</h2></div></div><div id="gallery-list" class="mission-grid"></div></section>
+<section id="review" class="view" hidden><div class="section-heading"><div><div class="eyebrow">FOR A GROWN-UP</div><h2>Parent review</h2></div></div><p>Check each discovery together. Approval is manual — no image recognition. This is a family review screen, not a password-protected lock.</p><p id="review-summary" class="panel"></p><div id="review-list" class="mission-grid"></div></section>
+<section id="results" class="view" hidden><div id="results-content"></div></section>
+<section class="badge-section"><h2>Trail treasures</h2><p>Every discovery brings you a little further.</p><div id="badges" class="badges"></div></section>
+<details class="safety-reminder"><summary>🌱 Safety & keeping your memories</summary><p>Take pictures, not souvenirs. Do not touch unfamiliar plants, mushrooms, berries or animals. Do not chase or disturb wildlife. Stay away from lake and pond edges. Stay close to parents. Stop walking before using the camera. Have fun!</p><p>Photos stay in this browser on this device. Safari may evict website data; private browsing, clearing website data, changing the address or deleting the app can lose progress. This is not a permanent backup. Keep important original photos in your Photos app.</p></details>
+<button id="reset-button" class="text-button danger">Reset this device’s adventure</button>
+</section>
+<noscript>This adventure needs JavaScript enabled to store your discoveries locally.</noscript>
+</main>
+<footer>MADE FOR WANDERING, NOT SCROLLING. <span>🌿 Local-only · No uploads · No tracking</span></footer>
+<dialog id="photo-dialog" aria-labelledby="photo-title"><div class="dialog-top"><h2 id="photo-title">Discovery</h2><button id="close-photo" aria-label="Close photo">✕</button></div><img id="full-photo" alt=""><p>Locally resized photo. Keep originals in your Photos app for a permanent backup.</p></dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Start a new adventure?</h2><p>This permanently deletes this device’s nickname, photos, reviews and points. Other iPads are not affected. This cannot be undone.</p><div class="dialog-actions"><button id="cancel-reset">Keep exploring</button><button id="confirm-reset" class="danger-solid">Delete adventure</button></div></dialog>
+</body></html>

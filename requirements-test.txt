@@ -1,0 +1,3 @@
+# Test/build tooling only. The app has zero runtime dependencies.
+playwright==1.65.2
+Pillow==13.0.0
