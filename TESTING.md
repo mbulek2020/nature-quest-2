@@ -11,7 +11,21 @@ This is the second-list clone, not a modification of the original game.
 - A new regression seeds synthetic original-game data in an isolated browser, starts and resets round two, then reads back the original profile, approved record and Blob unchanged.
 - Browser requests are checked for third-party traffic and uploads in every test.
 
-Public-site verification and WebKit results will be recorded after execution. No real children's data, test photos or browser profiles are published. No physical iPad, camera chooser, Home Screen or Airplane Mode testing has been performed by the agent for this edition.
+## Live deployment verification
+
+Game: https://mbulek2020.github.io/nature-quest-2/
+Repository: https://github.com/mbulek2020/nature-quest-2
+
+GitHub Pages reported `built` for runtime commit `1781910bc734ef7b4a3a4f60b4bf28598d5d3314`.
+
+- Public Chromium: 16 passed, 0 failed, 1 skipped; 15.011 seconds.
+- Public WebKit: 16 passed, 0 failed, 1 skipped; 54.780 seconds.
+- The skip is the intentional local HTTP-503 fixture; it is not run against public hosting.
+- Local Chromium: 17 passed, 0 failed; 14.322 seconds, including the HTTP-503 case.
+- An initial local WebKit run passed 16 cases but exposed a test-harness race: database enumeration ran before async application boot completed. The test now waits for the setup screen; the full subsequent public WebKit run passed, including original-game data preservation. No production fix was necessary.
+- Original repository and original local working tree remain unchanged at `407c13c9341c72c3a36f26c8ff704e99d442b534`; the original working tree is clean.
+
+No real children's data, test photos or browser profiles are published. No physical iPad, camera chooser, Home Screen or Airplane Mode testing has been performed by the agent for this edition.
 
 ## Reproduce
 

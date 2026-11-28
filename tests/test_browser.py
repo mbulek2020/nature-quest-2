@@ -304,6 +304,8 @@ class NatureQuest(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def test_touch_layout_and_screenshots(self):
+        expect(self.page.locator('#setup')).to_be_visible()
+        expect(self.page.locator('#offline-status')).to_contain_text('Offline ready', timeout=15000)
         self.page.screenshot(path=str(ARTIFACTS / f'{ENGINE}-setup.png'),full_page=True)
         self.start()
         for width,height,name in [(820,1180,'ipad-portrait'),(1180,820,'ipad-landscape'),(390,844,'phone')]:
@@ -349,6 +351,8 @@ class NatureQuest(unittest.TestCase):
         expect(self.page.get_by_role('heading',name='Nature Quest 2',exact=True)).to_be_visible()
 
     def test_round_two_storage_is_separate_and_reset_preserves_original(self):
+        # WebKit can finish navigation before the asynchronous IndexedDB boot.
+        expect(self.page.locator('#setup')).to_be_visible()
         names = self.page.evaluate('async()=> (await indexedDB.databases()).map(db=>db.name)')
         self.assertIn('nature-quest-2', names)
         self.assertNotIn('nature-quest', names)
