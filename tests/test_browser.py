@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright, expect
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACTS = Path(os.environ.get('NQ_ARTIFACTS', str(Path(tempfile.gettempdir()) / 'nature-quest-artifacts')))
+ARTIFACTS = Path(os.environ.get('NQ_ARTIFACTS', str(Path(tempfile.gettempdir()) / 'nature-quest-2-artifacts')))
 ENGINE = os.environ.get('NQ_BROWSER', 'chromium')
 
 class Handler(SimpleHTTPRequestHandler):
@@ -23,7 +23,7 @@ class Handler(SimpleHTTPRequestHandler):
         else:
             super().do_GET()
     def translate_path(self, path):
-        self.path = self.path.removeprefix('/nature-quest')
+        self.path = self.path.removeprefix('/nature-quest-2')
         return super().translate_path(self.path)
     def log_message(self, *args): pass
 
@@ -38,7 +38,7 @@ class NatureQuest(unittest.TestCase):
         else:
             cls.server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=str(ROOT)))
             threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-            cls.url = f'http://127.0.0.1:{cls.server.server_port}/nature-quest/'
+            cls.url = f'http://127.0.0.1:{cls.server.server_port}/nature-quest-2/'
         cls.pw = sync_playwright().start()
         executable = os.environ.get('NQ_WEBKIT_EXECUTABLE') if ENGINE == 'webkit' else None
         cls.browser = getattr(cls.pw, ENGINE).launch(executable_path=executable)
@@ -51,7 +51,7 @@ class NatureQuest(unittest.TestCase):
         if ENGINE == 'webkit':
             # WebKit WPE ephemeral contexts cannot save IDB Blobs. Exercise a normal
             # persistent website data store, isolated per test, not private browsing.
-            self.profile_dir = tempfile.mkdtemp(prefix='nature-quest-webkit-', dir=str(ARTIFACTS))
+            self.profile_dir = tempfile.mkdtemp(prefix='nature-quest-2-webkit-', dir=str(ARTIFACTS))
             self.ctx = self.pw.webkit.launch_persistent_context(self.profile_dir, executable_path=os.environ.get('NQ_WEBKIT_EXECUTABLE'), headless=True, viewport={'width':820,'height':1180}, has_touch=True)
         else:
             self.ctx = self.browser.new_context(viewport={'width': 820, 'height': 1180}, has_touch=True)
@@ -76,7 +76,7 @@ class NatureQuest(unittest.TestCase):
         self.page.get_by_label('I will follow the safety rules').check()
         self.page.get_by_role('button', name='Start Adventure').click()
         expect(self.page.locator('#dashboard')).to_be_visible()
-    def photo(self, mission='big-tree', content=None, mime='image/png', name='fixture.png'):
+    def photo(self, mission='cloud-shape', content=None, mime='image/png', name='fixture.png'):
         if content is None:
             out = io.BytesIO(); Image.new('RGB', (1800, 1200), '#32794c').save(out, format='PNG'); content = out.getvalue()
         self.page.locator(f'#photo-{mission}').set_input_files({'name': name, 'mimeType': mime, 'buffer': content})
@@ -85,26 +85,26 @@ class NatureQuest(unittest.TestCase):
         self.photo()
         expect(self.page.locator('#completed')).to_have_text('1 / 20')
         expect(self.page.locator('#score')).to_have_text('10')
-        expect(self.page.locator('#mission-list [data-id="big-tree"] .status')).to_have_text('Pending review')
-        expect(self.page.locator('#mission-list [data-id="big-tree"] img')).to_be_visible()
+        expect(self.page.locator('#mission-list [data-id="cloud-shape"] .status')).to_have_text('Pending review')
+        expect(self.page.locator('#mission-list [data-id="cloud-shape"] img')).to_be_visible()
         saved = self.page.evaluate("""async () => {const {loadRecords}=await import('./storage.js'); const r=(await loadRecords())[0]; const bitmap=await createImageBitmap(r.blob);return {id:r.id, blob:r.blob instanceof Blob, type:r.blob.type, size:r.blob.size, width:bitmap.width, height:bitmap.height, status:r.status};}""")
-        self.assertEqual(saved['id'], 'big-tree'); self.assertTrue(saved['blob']); self.assertEqual(saved['type'], 'image/jpeg')
+        self.assertEqual(saved['id'], 'cloud-shape'); self.assertTrue(saved['blob']); self.assertEqual(saved['type'], 'image/jpeg')
         self.assertLessEqual(saved['size'], 500 * 1024); self.assertLessEqual(saved['width'], 1600)
         self.assertEqual(saved['status'], 'pending')
         self.page.reload()
         expect(self.page.locator('#score')).to_have_text('10')
-        expect(self.page.locator('#mission-list [data-id="big-tree"] img')).to_be_visible()
-        self.assertTrue(all(method=='GET' and (url.startswith(self.url.split('/nature-quest/')[0]) or url.startswith('blob:')) for url,method in self.requests))
+        expect(self.page.locator('#mission-list [data-id="cloud-shape"] img')).to_be_visible()
+        self.assertTrue(all(method=='GET' and (url.startswith(self.url.split('/nature-quest-2/')[0]) or url.startswith('blob:')) for url,method in self.requests))
         self.assertEqual(self.errors, [])
 
     def test_parent_review_adjust_reject_retry_and_replacement(self):
         self.start(); self.photo()
         expect(self.page.locator('#score')).to_have_text('10')
         self.page.locator('[data-view=review]').click()
-        card = self.page.locator('#review-list [data-id=big-tree]')
+        card = self.page.locator('#review-list [data-id=cloud-shape]')
         card.get_by_role('button', name='Approve', exact=True).click()
         expect(self.page.locator('#approved-score')).to_have_text('10')
-        card.get_by_label('Points for Big Tree').fill('17')
+        card.get_by_label('Points for Cloud Shape').fill('17')
         card.get_by_role('button', name='Save points').click()
         expect(self.page.locator('#approved-score')).to_have_text('17')
         expect(self.page.locator('#score')).to_have_text('10')
@@ -131,7 +131,7 @@ class NatureQuest(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def test_gallery_filters_enlarge_and_remove(self):
-        self.start(); self.photo('bird')
+        self.start(); self.photo('seed-pod')
         expect(self.page.locator('#score')).to_have_text('20')
         self.page.get_by_role('button', name='Completed', exact=True).click()
         expect(self.page.locator('#mission-list .mission-card:visible')).to_have_count(1)
@@ -139,20 +139,20 @@ class NatureQuest(unittest.TestCase):
         expect(self.page.locator('#mission-list .mission-card:visible')).to_have_count(19)
         self.page.locator('[data-view=gallery]').click()
         expect(self.page.locator('#gallery-list .mission-card')).to_have_count(1)
-        expect(self.page.locator('#gallery-list')).to_contain_text('Bird')
+        expect(self.page.locator('#gallery-list')).to_contain_text('Seed Pod')
         expect(self.page.locator('#gallery-list')).to_contain_text('20 base points')
-        self.page.locator('#gallery-list').get_by_role('button', name='View Bird photo').click()
+        self.page.locator('#gallery-list').get_by_role('button', name='View Seed Pod photo').click()
         expect(self.page.locator('#photo-dialog')).to_be_visible()
-        expect(self.page.locator('#full-photo')).to_have_attribute('alt', 'Your Bird discovery')
+        expect(self.page.locator('#full-photo')).to_have_attribute('alt', 'Your Seed Pod discovery')
         self.page.get_by_role('button', name='Close photo').click()
         expect(self.page.locator('#photo-dialog')).not_to_be_visible()
         self.page.locator('[data-view=missions]').click()
         self.page.get_by_role('button', name='All missions', exact=True).click()
         self.page.once('dialog', lambda dialog: dialog.dismiss())
-        self.page.locator('#mission-list [data-id=bird]').get_by_role('button', name='Remove photo').click()
+        self.page.locator('#mission-list [data-id=seed-pod]').get_by_role('button', name='Remove photo').click()
         expect(self.page.locator('#score')).to_have_text('20')
         self.page.once('dialog', lambda dialog: dialog.accept())
-        self.page.locator('#mission-list [data-id=bird]').get_by_role('button', name='Remove photo').click()
+        self.page.locator('#mission-list [data-id=seed-pod]').get_by_role('button', name='Remove photo').click()
         expect(self.page.locator('#score')).to_have_text('0')
         self.page.reload()
         expect(self.page.locator('#completed')).to_have_text('0 / 20')
@@ -214,10 +214,10 @@ class NatureQuest(unittest.TestCase):
         self.page.reload()
         expect(self.page.locator('#player-name')).to_have_text('Test Explorer')
         expect(self.page.locator('#offline-status')).to_contain_text('Offline ready', timeout=15000)
-        self.photo('butterfly')
+        self.photo('dragonfly')
         expect(self.page.locator('#score')).to_have_text('40')
         self.page.locator('[data-view=review]').click()
-        self.page.locator('#review-list [data-id=butterfly]').get_by_role('button', name='Approve', exact=True).click()
+        self.page.locator('#review-list [data-id=dragonfly]').get_by_role('button', name='Approve', exact=True).click()
         expect(self.page.locator('#approved-score')).to_have_text('30')
         self.page.locator('[data-view=results]').click()
         expect(self.page.locator('#result-score')).to_have_text('30')
@@ -241,7 +241,7 @@ class NatureQuest(unittest.TestCase):
             expect(self.page.locator('#message')).to_have_class('message error')
             expect(self.page.locator('#score')).to_have_text('10')
             expect(self.page.locator('#completed')).to_have_text('1 / 20')
-        self.page.locator('#photo-big-tree').set_input_files([])
+        self.page.locator('#photo-cloud-shape').set_input_files([])
         expect(self.page.locator('#completed')).to_have_text('1 / 20')
         self.assertEqual(self.errors, [])
 
@@ -256,7 +256,7 @@ class NatureQuest(unittest.TestCase):
         self.photo()
         expect(self.page.locator('#score')).to_have_text('10')
         self.page.locator('[data-view=review]').click()
-        self.page.locator('#review-list [data-id=big-tree]').get_by_role('button',name='Approve',exact=True).click()
+        self.page.locator('#review-list [data-id=cloud-shape]').get_by_role('button',name='Approve',exact=True).click()
         expect(self.page.locator('#approved-score')).to_have_text('10')
         self.page.locator('[data-view=missions]').click()
         self.page.evaluate("""() => {IDBObjectStore.prototype.put=function(...args){const req=window.realPut.apply(this,args);req.addEventListener('success',()=>this.transaction.abort());return req;};}""")
@@ -289,15 +289,15 @@ class NatureQuest(unittest.TestCase):
         self.start(); self.photo()
         expect(self.page.locator('#score')).to_have_text('10')
         self.page.locator('[data-view=review]').click()
-        card=self.page.locator('#review-list [data-id=big-tree]')
+        card=self.page.locator('#review-list [data-id=cloud-shape]')
         card.get_by_role('button',name='Approve',exact=True).click()
         expect(card.locator('.status')).to_have_text('Approved')
         for value in ['', '-1', '1.5', '1000']:
-            card.get_by_label('Points for Big Tree').fill(value)
+            card.get_by_label('Points for Cloud Shape').fill(value)
             card.get_by_role('button',name='Save points').click()
             expect(self.page.locator('#message')).to_contain_text('whole number')
             expect(self.page.locator('#approved-score')).to_have_text('10')
-        card.get_by_label('Points for Big Tree').fill('0')
+        card.get_by_label('Points for Cloud Shape').fill('0')
         card.get_by_role('button',name='Save points').click()
         expect(self.page.locator('#approved-score')).to_have_text('0')
         expect(card.locator('.status')).to_have_text('Approved')
@@ -340,8 +340,35 @@ class NatureQuest(unittest.TestCase):
         self.assertEqual(self.page.locator('link[rel=apple-touch-icon]').get_attribute('href'),'./icons/apple-touch-icon.png')
         self.assertEqual(self.errors, [])
 
+    def test_round_two_has_twenty_new_missions(self):
+        expected = ['cloud-shape', 'tree-shadow', 'grass-closeup', 'bark-texture', 'tiny-stone', 'yellow-in-nature', 'seed-pod', 'curled-leaf', 'roots-above-ground', 'climbing-vine', 'holes-in-leaf', 'new-growth', 'dragonfly', 'two-tone-leaf', 'animal-tracks', 'natural-spiral', 'camouflage', 'miniature-landscape', 'three-textures', 'nature-pattern']
+        definitions = self.page.evaluate("async()=>{const {missions}=await import('./missions.js');return missions}")
+        self.assertEqual([m['id'] for m in definitions], expected)
+        self.assertEqual(len(set(m['title'] for m in definitions)), 20)
+        self.assertEqual(sum(m['points'] for m in definitions), 460)
+        expect(self.page.get_by_role('heading',name='Nature Quest 2',exact=True)).to_be_visible()
+
+    def test_round_two_storage_is_separate_and_reset_preserves_original(self):
+        names = self.page.evaluate('async()=> (await indexedDB.databases()).map(db=>db.name)')
+        self.assertIn('nature-quest-2', names)
+        self.assertNotIn('nature-quest', names)
+        # Synthetic original-game data in this isolated test browser only.
+        self.page.evaluate("""async()=>{await new Promise((resolve,reject)=>{const r=indexedDB.open('nature-quest',1);r.onupgradeneeded=()=>{r.result.createObjectStore('profile');r.result.createObjectStore('missions',{keyPath:'id'});};r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result;const tx=db.transaction(['profile','missions'],'readwrite');tx.objectStore('profile').put({nickname:'Original Test',avatar:'🦊'},'player');tx.objectStore('missions').put({id:'big-tree',status:'approved',blob:new Blob(['original-test'],{type:'image/jpeg'})});tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>reject(tx.error);};});}""")
+        self.page.reload()
+        expect(self.page.locator('#setup')).to_be_visible()
+        self.start(); self.photo()
+        expect(self.page.locator('#score')).to_have_text('10')
+        self.page.locator('#reset-button').click()
+        self.page.get_by_role('button',name='Delete adventure').click()
+        expect(self.page.locator('#setup')).to_be_visible()
+        original = self.page.evaluate("""async()=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('nature-quest',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});const tx=db.transaction(['profile','missions'],'readonly');const p=tx.objectStore('profile').get('player');const r=tx.objectStore('missions').get('big-tree');await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});const result={nickname:p.result.nickname,status:r.result.status,blob:await r.result.blob.text()};db.close();return result;}""")
+        self.assertEqual(original, {'nickname':'Original Test','status':'approved','blob':'original-test'})
+        fresh = self.page.evaluate("async()=>{const s=await import('./storage.js');return {profile:await s.loadProfile()||null,records:await s.loadRecords()}}")
+        self.assertEqual(fresh, {'profile':None,'records':[]})
+        self.assertEqual(self.errors, [])
+
     def test_setup_and_mission_catalog(self):
-        expect(self.page.get_by_role('heading', name='Nature Quest')).to_be_visible()
+        expect(self.page.get_by_role('heading', name='Nature Quest 2')).to_be_visible()
         expect(self.page.get_by_text('Stay close to parents.', exact=True)).to_be_visible()
         self.start()
         expect(self.page.locator('#mission-list .mission-card')).to_have_count(20)

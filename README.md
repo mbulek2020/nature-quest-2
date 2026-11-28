@@ -1,10 +1,16 @@
-# Nature Quest — Outdoor Adventure
+# Nature Quest 2 — Outdoor Adventure
 
 A photo scavenger hunt for curious explorers. Twenty missions, a field journal, and four badges. HTML, CSS and vanilla JavaScript; **no build step, runtime dependencies, accounts, analytics, backend, recognition service or photo uploads**.
 
+## A separate second adventure
+
+Cloned from the unchanged original Nature Quest (commit `407c13c9341c72c3a36f26c8ff704e99d442b534`). Core game mechanics, styling, photo processing and offline logic are preserved. This edition changes the 20 mission definitions and visible app name, and uses its own `nature-quest-2` IndexedDB database. Its service worker/cache is scoped to `/nature-quest-2/`. Starting or resetting this game does not modify the original game's database. This is logical separation on a shared origin, not a security boundary; clearing all site data can remove both adventures.
+
+Fresh missions: Cloud Shape, Tree Shadow, Grass Close-Up, Bark Texture, Tiny Stone, Yellow in Nature, Seed Pod, Curled Leaf, Visible Roots, Climbing Vine, Leaf Windows, New Growth, Dragonfly, Two-Tone Leaf, Animal Tracks, Natural Spiral, Camouflage, Miniature Landscape, Three Textures and Nature Pattern. Same 460-point maximum base score. Adults can decide what counts; do not leave safe paths or approach wildlife to complete a challenge.
+
 ## Play on all three iPads
 
-1. Open **https://mbulek2020.github.io/nature-quest/** in Safari on each iPad, in normal (not Private) browsing. Each device has a completely separate adventure. Source repository: https://github.com/mbulek2020/nature-quest.
+1. Open **https://mbulek2020.github.io/nature-quest-2/** in Safari on each iPad, in normal (not Private) browsing. Each device has a completely separate adventure. Source repository: https://github.com/mbulek2020/nature-quest-2.
 2. Choose a nickname and an explorer buddy, read the safety promise together, tick the promise and tap **Start Adventure**.
 3. Stay online until the header says **✓ Offline ready**. The indicator confirms a controlling service worker and every required cached app asset, not merely that registration began.
 4. Optional: Safari’s Share menu → **Add to Home Screen** → Add. Open the home-screen app once while online and wait for **Offline ready there too**. Storage may differ between a browser tab and an installed app on some iPadOS versions; check your progress in the place you intend to play before heading out.
@@ -58,13 +64,13 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8000/`. `file://` does not support this app’s modules/service worker. Localhost is suitable for desktop development; another device accessing a plain HTTP LAN address will not get the required secure service-worker context. Use the deployed HTTPS address on iPads.
 
-All app paths are relative, including manifest start/scope and service-worker registration. This supports repository-based hosting at `/nature-quest/`. Publish the static root with all JS/CSS, `sw.js`, `manifest.webmanifest`, `.nojekyll` and `icons/`; the tests/tools/docs are not needed at runtime. There is no server-side logic to configure.
+All app paths are relative, including manifest start/scope and service-worker registration. This supports repository-based hosting at `/nature-quest-2/`. Publish the static root with all JS/CSS, `sw.js`, `manifest.webmanifest`, `.nojekyll` and `icons/`; the tests/tools/docs are not needed at runtime. There is no server-side logic to configure.
 
 ## Offline behavior and updates
 
 `sw.js` precaches the complete app shell with atomic `cache.addAll`. An asset failure prevents initial offline readiness. The page asks the controlling worker to confirm every required cache entry. Missing cache assets can be repaired online; a missing entry never yields a ready indicator. Reload online if setup fails. Do **not** clear website data just to update the app, since that deletes discoveries.
 
-Cache-first resources provide consistent offline versions. On an update, bump `VERSION` in `sw.js` whenever any app asset changes. A new worker waits while old app windows are open; close **all** Nature Quest tabs/home-screen windows, then reopen online to activate it. Only old Nature Quest caches for this scope are cleaned up. IndexedDB is never automatically erased or reset during updates. Future schema changes must use non-destructive IndexedDB version migrations.
+Cache-first resources provide consistent offline versions. On an update, bump `VERSION` in `sw.js` whenever any app asset changes. A new worker waits while old app windows are open; close **all** Nature Quest 2 tabs/home-screen windows, then reopen online to activate it. Only old Nature Quest 2 caches for this scope are cleaned up. IndexedDB is never automatically erased or reset during updates. Future schema changes must use non-destructive IndexedDB version migrations.
 
 ## Automated tests
 
@@ -81,16 +87,16 @@ python3 -m venv .venv
 NQ_BROWSER=webkit .venv/bin/python tests/test_browser.py
 ```
 
-Tests serve this directory under **`/nature-quest/`** on a random localhost port, create synthetic images in memory, use isolated browser profiles and keep screenshots outside the repo. WebKit uses a fresh persistent (non-private) profile per test because the Linux WPE ephemeral store cannot save IndexedDB Blobs; each profile is deleted afterward. This does not substitute for real iPad Safari testing.
+Tests serve this directory under **`/nature-quest-2/`** on a random localhost port, create synthetic images in memory, use isolated browser profiles and keep screenshots outside the repo. WebKit uses a fresh persistent (non-private) profile per test because the Linux WPE ephemeral store cannot save IndexedDB Blobs; each profile is deleted afterward. This does not substitute for real iPad Safari testing.
 
 For the deployed site, rerun the same suite against its exact URL (the only deliberately failing HTTP-server fixture is skipped there):
 
 ```sh
-NQ_BASE_URL=https://YOUR-HOST/nature-quest/ .venv/bin/python tests/test_browser.py
-NQ_BASE_URL=https://YOUR-HOST/nature-quest/ NQ_BROWSER=webkit .venv/bin/python tests/test_browser.py
+NQ_BASE_URL=https://YOUR-HOST/nature-quest-2/ .venv/bin/python tests/test_browser.py
+NQ_BASE_URL=https://YOUR-HOST/nature-quest-2/ NQ_BROWSER=webkit .venv/bin/python tests/test_browser.py
 ```
 
-These public-URL tests create test data **only in isolated local browser storage**, not on the server. Never run them with your real browser profile. `NQ_ARTIFACTS=/absolute/path/outside/repo` selects screenshots; by default they go to a `nature-quest-artifacts` directory under the system temporary directory. `NQ_WEBKIT_EXECUTABLE` optionally supplies a local WebKit wrapper on minimal Linux hosts.
+These public-URL tests create test data **only in isolated local browser storage**, not on the server. Never run them with your real browser profile. `NQ_ARTIFACTS=/absolute/path/outside/repo` selects screenshots; by default they go to a `nature-quest-2-artifacts` directory under the system temporary directory. `NQ_WEBKIT_EXECUTABLE` optionally supplies a local WebKit wrapper on minimal Linux hosts.
 
 See `TESTING.md` for actual execution results and limitations. Tests cover catalog, profile restoration, real file inputs, image compression/Blobs, exact scoring, all badge boundaries, approval/rejection/adjustments, replacement/duplicate prevention, gallery/enlargement/removal, reset, invalid files, transaction aborts, unavailable storage, missing/failed caching, offline reload and new-tab reopening, manifest/icons, responsive sizes and no outgoing uploads/third-party requests.
 

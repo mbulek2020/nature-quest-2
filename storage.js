@@ -2,7 +2,7 @@
 let connection;
 export function openDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('nature-quest', 1);
+    const request = indexedDB.open('nature-quest-2', 1);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains('profile')) db.createObjectStore('profile');
