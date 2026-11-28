@@ -4,7 +4,7 @@ A photo scavenger hunt for curious explorers. Twenty missions, a field journal, 
 
 ## Play on all three iPads
 
-1. Open the deployed **HTTPS** site in Safari on each iPad, in normal (not Private) browsing. Each device has a completely separate adventure. Hosting/deployment is handled separately from this local project.
+1. Open **https://mbulek2020.github.io/nature-quest/** in Safari on each iPad, in normal (not Private) browsing. Each device has a completely separate adventure. Source repository: https://github.com/mbulek2020/nature-quest.
 2. Choose a nickname and an explorer buddy, read the safety promise together, tick the promise and tap **Start Adventure**.
 3. Stay online until the header says **✓ Offline ready**. The indicator confirms a controlling service worker and every required cached app asset, not merely that registration began.
 4. Optional: Safari’s Share menu → **Add to Home Screen** → Add. Open the home-screen app once while online and wait for **Offline ready there too**. Storage may differ between a browser tab and an installed app on some iPadOS versions; check your progress in the place you intend to play before heading out.
